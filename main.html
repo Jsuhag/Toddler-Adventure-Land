@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Toddler Adventure Land</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap');
+        
+        body {
+            font-family: 'Quicksand', sans-serif;
+            touch-action: manipulation;
+            overflow: hidden;
+            background: #fdfcf0;
+        }
+
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .bounce {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .pop-in {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .correct-pulse {
+            animation: correct 0.5s ease;
+        }
+
+        @keyframes correct {
+            0% { transform: scale(1); background-color: white; }
+            50% { transform: scale(1.15); background-color: #f0fdf4; border-color: #4ade80; }
+            100% { transform: scale(1); background-color: white; }
+        }
+
+        /* Custom scrollbar for menu */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen p-4">
+
+    <!-- Screen: Main Menu -->
+    <div id="screen-menu" class="flex-1 flex flex-col items-center justify-center space-y-6 overflow-hidden">
+        <h1 class="title-font text-5xl md:text-7xl text-orange-500 text-center drop-shadow-lg bounce mt-4">
+            Toddler Discovery!
+        </h1>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-5xl px-2 pb-8 overflow-y-auto custom-scroll">
+            <button onclick="startGame('alphabet')" class="bg-yellow-400 p-6 rounded-3xl shadow-xl transform transition hover:scale-105 active:scale-95 border-b-8 border-yellow-600">
+                <div class="text-5xl mb-2">🔤</div>
+                <div class="text-xl font-bold text-white uppercase">A to Z</div>
+            </button>
+            <button onclick="startGame('numbers')" class="bg-green-400 p-6 rounded-3xl shadow-xl transform transition hover:scale-105 active:scale-95 border-b-8 border-green-600">
+                <div class="text-5xl mb-2">🔢</div>
+                <div class="text-xl font-bold text-white uppercase">Counting</div>
+            </button>
+            <button onclick="startGame('colors')" class="bg-red-400 p-6 rounded-3xl shadow-xl transform transition hover:scale-105 active:scale-95 border-b-8 border-red-600">
+                <div class="text-5xl mb-2">🎨</div>
+                <div class="text-xl font-bold text-white uppercase">Colors</div>
+            </button>
+            <button onclick="startGame('shapes')" class="bg-blue-400 p-6 rounded-3xl shadow-xl transform transition hover:scale-105 active:scale-95 border-b-8 border-blue-600">
+                <div class="text-5xl mb-2">📐</div>
+                <div class="text-xl font-bold text-white uppercase">Shapes</div>
+            </button>
+            <button onclick="startGame('animals')" class="bg-purple-400 p-6 rounded-3xl shadow-xl transform transition hover:scale-105 active:scale-95 border-b-8 border-purple-600">
+                <div class="text-5xl mb-2">🦁</div>
+                <div class="text-xl font-bold text-white uppercase">Animals</div>
+            </button>
+            <button onclick="startGame('toys')" class="bg-pink-400 p-6 rounded-3xl shadow-xl transform transition hover:scale-105 active:scale-95 border-b-8 border-pink-600">
+                <div class="text-5xl mb-2">🧸</div>
+                <div class="text-xl font-bold text-white uppercase">Toys</div>
+            </button>
+            <button onclick="startGame('household')" class="bg-teal-400 p-6 rounded-3xl shadow-xl transform transition hover:scale-105 active:scale-95 border-b-8 border-teal-600">
+                <div class="text-5xl mb-2">🏠</div>
+                <div class="text-xl font-bold text-white uppercase">House</div>
+            </button>
+            <button onclick="startGame('rhymes')" class="bg-indigo-400 p-6 rounded-3xl shadow-xl transform transition hover:scale-105 active:scale-95 border-b-8 border-indigo-600">
+                <div class="text-5xl mb-2">🎵</div>
+                <div class="text-xl font-bold text-white uppercase">Rhymes</div>
+            </button>
+        </div>
+
+        <div class="flex justify-center w-full">
+            <button onclick="toggleSound()" id="sound-toggle" class="bg-blue-500 p-4 rounded-full shadow-lg w-48 border-b-4 border-blue-700 flex items-center justify-center gap-3">
+                <span id="sound-icon" class="text-2xl">🔊</span>
+                <span class="font-bold text-white uppercase tracking-widest">Sound On</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Screen: Game -->
+    <div id="screen-game" class="hidden flex-1 flex flex-col">
+        <div class="flex justify-between items-center mb-4">
+            <button onclick="showMenu()" class="bg-white shadow-md p-3 rounded-full text-2xl border-2 border-gray-100">🏠</button>
+            <div id="mode-title" class="text-2xl font-bold text-orange-600 title-font">Alphabet Garden</div>
+            <div class="w-10"></div>
+        </div>
+
+        <div id="game-container" class="flex-1 flex flex-col items-center justify-center overflow-y-auto custom-scroll p-4">
+            <div id="stage" class="grid gap-4 w-full max-w-5xl"></div>
+        </div>
+    </div>
+
+    <!-- Screen: Success Overlay -->
+    <div id="overlay-success" class="hidden fixed inset-0 bg-white/95 z-50 flex flex-col items-center justify-center p-8 text-center">
+        <div id="success-emoji" class="text-9xl mb-4 animate-bounce">🍎</div>
+        <h2 id="success-item-name" class="title-font text-6xl text-blue-600 mb-2">Apple!</h2>
+        <div id="rhyme-box" class="bg-yellow-50 p-6 rounded-3xl border-4 border-yellow-200 mb-8 max-w-lg">
+            <p id="success-rhyme" class="text-2xl italic text-gray-700 leading-relaxed"></p>
+        </div>
+        <button onclick="closeOverlay()" class="bg-orange-500 text-white px-12 py-4 rounded-full text-3xl font-bold shadow-xl hover:bg-orange-400 transition transform active:scale-90">
+            Keep Playing! ➜
+        </button>
+    </div>
+
+    <script>
+        const GAME_DATA = {
+            alphabet: {
+                title: "Alphabet Garden",
+                items: [
+                    { val: 'A', label: 'Apple', icon: '🍎', rhyme: "A is for Apple, round and sweet! A crunchy red fruit that's fun to eat!" },
+                    { val: 'B', label: 'Ball', icon: '⚽', rhyme: "B is for Ball, bounce it high! Watch it jump up to the sky!" },
+                    { val: 'C', label: 'Cat', icon: '🐱', rhyme: "C is for Cat, soft and furry! He says meow and walks in a hurry!" },
+                    { val: 'D', label: 'Dog', icon: '🐶', rhyme: "D is for Dog, wagging his tail! He likes to bark and run down the trail!" },
+                    { val: 'E', label: 'Egg', icon: '🥚', rhyme: "E is for Egg, small and white! Breakfast is ready, take a bite!" },
+                    { val: 'F', label: 'Fish', icon: '🐟', rhyme: "F is for Fish, swimming deep! In the blue ocean, while we sleep!" },
+                    { val: 'G', label: 'Grapes', icon: '🍇', rhyme: "G is for Grapes, purple and green! The juiciest fruit you've ever seen!" },
+                    { val: 'H', label: 'Horse', icon: '🐴', rhyme: "H is for Horse, gallop and run! Riding a horse is so much fun!" },
+                    { val: 'I', label: 'Ice Cream', icon: '🍦', rhyme: "I is for Ice Cream, cold and sweet! On a hot day, it's the best treat!" },
+                    { val: 'J', label: 'Jellyfish', icon: '🪼', rhyme: "J is for Jellyfish, floating by! Under the waves where the fishies lie!" },
+                    { val: 'K', label: 'Kite', icon: '🪁', rhyme: "K is for Kite, flying so high! Tugging its string up in the sky!" },
+                    { val: 'L', label: 'Lion', icon: '🦁', rhyme: "L is for Lion, with a loud roar! King of the jungle, and so much more!" },
+                    { val: 'M', label: 'Monkey', icon: '🐒', rhyme: "M is for Monkey, swinging on trees! Eating bananas with total ease!" },
+                    { val: 'N', label: 'Nose', icon: '👃', rhyme: "N is for Nose, right on your face! It helps you smell things all over the place!" },
+                    { val: 'O', label: 'Orange', icon: '🍊', rhyme: "O is for Orange, round and bright! A healthy snack that tastes just right!" },
+                    { val: 'P', label: 'Pig', icon: '🐷', rhyme: "P is for Pig, pink and round! Oink oink oink is his favorite sound!" },
+                    { val: 'Q', label: 'Queen', icon: '👸', rhyme: "Q is for Queen, with a shiny crown! The kindest lady in the town!" },
+                    { val: 'R', label: 'Rabbit', icon: '🐰', rhyme: "R is for Rabbit, hop hop hop! He likes carrots and will never stop!" },
+                    { val: 'S', label: 'Sun', icon: '☀️', rhyme: "S is for Sun, big and yellow! Making everyone a happy fellow!" },
+                    { val: 'T', label: 'Train', icon: '🚂', rhyme: "T is for Train, chugging along! Hear the whistle, sing a song!" },
+                    { val: 'U', label: 'Umbrella', icon: '☂️', rhyme: "U is for Umbrella, keeps you dry! When the rain falls from the sky!" },
+                    { val: 'V', label: 'Van', icon: '🚐', rhyme: "V is for Van, driving so fast! Beep beep beep as we go past!" },
+                    { val: 'W', label: 'Whale', icon: '🐳', rhyme: "W is for Whale, in the deep blue! He splashes water just for you!" },
+                    { val: 'X', label: 'Xylophone', icon: '🎹', rhyme: "X is for Xylophone, play a tune! Under the stars and the bright moon!" },
+                    { val: 'Y', label: 'Yo-yo', icon: '🪀', rhyme: "Y is for Yo-yo, down and up! Spin it around like a little cup!" },
+                    { val: 'Z', label: 'Zebra', icon: '🦓', rhyme: "Z is for Zebra, black and white! Standing in the sun so bright!" }
+                ]
+            },
+            numbers: {
+                title: "Number Forest",
+                items: Array.from({length: 20}, (_, i) => ({
+                    val: (i + 1).toString(),
+                    label: (i + 1).toString(),
+                    icon: '⭐',
+                    rhyme: `Let's count to ${i+1}! One, two, three... you're doing great as can be!`
+                }))
+            },
+            colors: {
+                title: "Color Rainbow",
+                items: [
+                    { val: 'Red', label: 'Red', color: '#ef4444', rhyme: "Red is for strawberry, red is for rose!" },
+                    { val: 'Blue', label: 'Blue', color: '#3b82f6', rhyme: "Blue is the ocean, blue is the sky!" },
+                    { val: 'Green', label: 'Green', color: '#22c55e', rhyme: "Green is the grass, green is the tree!" },
+                    { val: 'Yellow', label: 'Yellow', color: '#eab308', rhyme: "Yellow is the sun, yellow is the bee!" },
+                    { val: 'Purple', label: 'Purple', color: '#a855f7', rhyme: "Purple is a grape, purple is a plum!" },
+                    { val: 'Pink', label: 'Pink', color: '#ec4899', rhyme: "Pink is a piggie, pink is a flower!" }
+                ]
+            },
+            shapes: {
+                title: "Shape Land",
+                items: [
+                    { val: 'Circle', label: 'Circle', icon: '⭕', rhyme: "A Circle is round, like a big yellow sun!" },
+                    { val: 'Square', label: 'Square', icon: '⬜', rhyme: "A Square has four sides, all the same size!" },
+                    { val: 'Triangle', label: 'Triangle', icon: '🔺', rhyme: "A Triangle has points, one, two, and three!" },
+                    { val: 'Heart', label: 'Heart', icon: '❤️', rhyme: "A Heart means love, for you and for me!" }
+                ]
+            },
+            animals: {
+                title: "Animal Friends",
+                items: [
+                    { val: 'Lion', label: 'Lion', icon: '🦁', rhyme: "The Lion says ROAR, with a golden mane!" },
+                    { val: 'Cow', label: 'Cow', icon: '🐮', rhyme: "The Cow says MOO, in the field of green!" },
+                    { val: 'Monkey', label: 'Monkey', icon: '🐒', rhyme: "The Monkey swings high, from tree to tree!" },
+                    { val: 'Elephant', label: 'Elephant', icon: '🐘', rhyme: "The Elephant has a trunk, so long and gray!" },
+                    { val: 'Sheep', label: 'Sheep', icon: '🐑', rhyme: "The Sheep says BAA, with wool so white!" },
+                    { val: 'Chicken', label: 'Chicken', icon: '🐔', rhyme: "The Chicken says CLUCK, and lays an egg!" }
+                ]
+            },
+            toys: {
+                title: "Toy Box",
+                items: [
+                    { val: 'Teddy', label: 'Teddy Bear', icon: '🧸', rhyme: "My Teddy Bear is soft, and loves a big hug!" },
+                    { val: 'Blocks', label: 'Blocks', icon: '🧱', rhyme: "Stack the blocks high, up to the sky!" },
+                    { val: 'Robot', label: 'Robot', icon: '🤖', rhyme: "Beep boop beep, the robot can walk!" },
+                    { val: 'Car', label: 'Toy Car', icon: '🚗', rhyme: "Vroom vroom vroom, the car goes fast!" },
+                    { val: 'Doll', label: 'Doll', icon: '🪆', rhyme: "The little doll is ready to play today!" },
+                    { val: 'Drum', label: 'Drum', icon: '🥁', rhyme: "Bang the drum, rum-pum-pum-pum!" }
+                ]
+            },
+            household: {
+                title: "Our House",
+                items: [
+                    { val: 'Chair', label: 'Chair', icon: '🪑', rhyme: "Sit on the chair, when you want to rest!" },
+                    { val: 'Bed', label: 'Bed', icon: '🛏️', rhyme: "Sleep in your bed, and dream happy dreams!" },
+                    { val: 'Spoon', label: 'Spoon', icon: '🥄', rhyme: "Eat your yummy food with a little spoon!" },
+                    { val: 'Cup', label: 'Cup', icon: '🥤', rhyme: "Drink your water from a colorful cup!" },
+                    { val: 'Lamp', label: 'Lamp', icon: '💡', rhyme: "Turn on the lamp to see in the dark!" },
+                    { val: 'Clock', label: 'Clock', icon: '⏰', rhyme: "The clock says tick-tock, it's time to play!" }
+                ]
+            },
+            rhymes: {
+                title: "Rhyme Time",
+                items: [
+                    { val: 'Twinkle', label: 'Twinkle Star', icon: '✨', rhyme: "Twinkle twinkle little star, how I wonder what you are!" },
+                    { val: 'Spider', label: 'Itsy Spider', icon: '🕷️', rhyme: "The itsy bitsy spider climbed up the water spout!" },
+                    { val: 'Bus', label: 'The Bus', icon: '🚌', rhyme: "The wheels on the bus go round and round!" }
+                ]
+            }
+        };
+
+        let currentMode = '';
+        let soundEnabled = true;
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            document.getElementById('sound-icon').innerText = soundEnabled ? '🔊' : '🔈';
+            btn.querySelector('span:last-child').innerText = soundEnabled ? 'Sound On' : 'Sound Off';
+            btn.classList.toggle('bg-gray-400', !soundEnabled);
+            btn.classList.toggle('bg-blue-500', soundEnabled);
+            if (!soundEnabled) window.speechSynthesis.cancel();
+        }
+
+        function speak(text) {
+            if (!soundEnabled) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.pitch = 1.3;
+            utterance.rate = 0.85;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function showMenu() {
+            document.getElementById('screen-menu').classList.remove('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('overlay-success').classList.add('hidden');
+            window.speechSynthesis.cancel();
+        }
+
+        function startGame(mode) {
+            currentMode = mode;
+            document.getElementById('mode-title').innerText = GAME_DATA[mode].title;
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            renderDiscoveryPage();
+            speak(`Welcome to ${GAME_DATA[mode].title}! Tap anything!`);
+        }
+
+        function renderDiscoveryPage() {
+            const stage = document.getElementById('stage');
+            stage.innerHTML = '';
+            
+            const data = GAME_DATA[currentMode];
+            // Grid columns based on item count
+            stage.className = `grid gap-4 w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-4`;
+
+            data.items.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = "pop-in bg-white border-4 border-gray-100 rounded-[2rem] p-4 shadow-lg flex flex-col items-center justify-center transform transition active:scale-95 min-h-[160px]";
+                
+                if (currentMode === 'colors') {
+                    btn.style.borderColor = item.color;
+                    btn.innerHTML = `<div class="w-20 h-20 md:w-24 md:h-24 rounded-full shadow-inner mb-2" style="background-color: ${item.color}"></div>
+                                    <div class="text-xl font-bold text-gray-700">${item.label}</div>`;
+                } else {
+                    btn.innerHTML = `
+                        <div class="text-6xl md:text-7xl mb-2">${item.icon || item.val}</div>
+                        <div class="text-lg text-blue-500 font-bold uppercase tracking-wide">${item.label}</div>
+                    `;
+                }
+
+                btn.onclick = () => learnItem(item, btn);
+                stage.appendChild(btn);
+            });
+        }
+
+        function learnItem(item, element) {
+            element.classList.add('correct-pulse');
+            setTimeout(() => element.classList.remove('correct-pulse'), 500);
+            
+            document.getElementById('success-emoji').innerText = item.icon || item.val;
+            document.getElementById('success-item-name').innerText = item.label;
+            document.getElementById('success-rhyme').innerText = item.rhyme;
+            
+            speak(`${item.label}! ${item.rhyme}`);
+            
+            setTimeout(() => {
+                document.getElementById('overlay-success').classList.remove('hidden');
+            }, 300);
+        }
+
+        function closeOverlay() {
+            window.speechSynthesis.cancel();
+            document.getElementById('overlay-success').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
